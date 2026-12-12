@@ -49,6 +49,9 @@ jobs:
       matrix:
         target-hardware: [esp32, esp32c3, esp32s3]
         esp-idf-version: [v6.1, v5.5.5, v5.4.4, v5.3.5, v5.2.7]
+        include:
+          - target-hardware: esp32c5
+            esp-idf-version: v6.1
     steps:
     - uses: actions/checkout@v4
     - name: build
