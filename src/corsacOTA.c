@@ -82,6 +82,15 @@
 #include "soc/rtc.h"
 #endif
 
+#if (defined CONFIG_IDF_TARGET_ESP32C5) && (CONFIG_IDF_TARGET_ESP32C5 == 1)
+#define CO_DEVICE_TYPE_NAME "esp32c5"
+#define CO_TARGET_ESP32C5     1
+#include "esp32c5/rom/uart.h"
+#include "hal/wdt_hal.h"
+#include "hal/wdt_types.h"
+#include "soc/rtc.h"
+#endif
+
 #include "mbedtls/base64.h"
 #if (defined CO_TARGET_ESP8266) || ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 0, 0)
     #define CO_USE_MBEDTLS_SHA1 1
@@ -92,11 +101,13 @@
     #define ESP_ERR_FLASH_OP_TIMEOUT (ESP_ERR_FLASH_BASE + 2)
 #endif
 
-#if (!defined CO_TARGET_ESP8266) && (!defined CO_TARGET_ESP32) && (!defined CONFIG_IDF_TARGET_ESP32S2) && (!defined CONFIG_IDF_TARGET_ESP32C3) && (!defined CONFIG_IDF_TARGET_ESP32S3)
+#if (!defined CO_TARGET_ESP8266) && (!defined CO_TARGET_ESP32) && \
+    (!defined CONFIG_IDF_TARGET_ESP32S2) && (!defined CONFIG_IDF_TARGET_ESP32C3) && \
+    (!defined CONFIG_IDF_TARGET_ESP32S3) && (!defined CONFIG_IDF_TARGET_ESP32C5)
 #error Unknown hardware platform
 #endif
 
-#if (defined CONFIG_PARTITION_TABLE_SINGLE_APP) && (CONFIG_PARTITION_TABLE_SINGLE_APP == 1)
+#if (defined CONFIG_PARTITION_TABLE_SINGLE_APP) || (defined CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE)
 #warning No OTA partition configured. corsacOTA may not work!
 #endif
 
@@ -354,7 +365,7 @@ void CO_NO_RETURN co_hardware_restart() {
     while (1) {
     }
 }
-#elif (CO_TARGET_ESP32C3)
+#elif (CO_TARGET_ESP32C3) || (CO_TARGET_ESP32C5)
 extern void uart_tx_wait_idle(uint8_t uart_no);
 extern void esp_reset_reason_set_hint(esp_reset_reason_t hint);
 static inline void co_riscv_global_interrupts_disable(void)
